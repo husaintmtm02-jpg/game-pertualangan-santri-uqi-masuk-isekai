@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Santri Uqi Masuk Isekai</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #eee;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .title {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 2.2em;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .stats-panel {
+            background: linear-gradient(145deg, #2d2d44, #1f1f33);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #fff;
+            margin-top: 5px;
+        }
+        
+        .hp-bar, .mp-bar, .xp-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+            position: relative;
+        }
+        
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            transition: width 0.3s;
+        }
+        
+        .mp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            transition: width 0.3s;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+            transition: width 0.3s;
+        }
+        
+        .bar-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+        
+        .main-area {
+            background: linear-gradient(145deg, #252538, #1a1a2e);
+            border: 2px solid #444;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 300px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scene-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5em;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .scene-description {
+            line-height: 1.8;
+            color: #ccc;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+        
+        .enemy-sprite {
+            font-size: 4em;
+            text-align: center;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover:before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-attack {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-magic {
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+        
+        .btn-heal {
+            background: linear-gradient(145deg, #27ae60, #229954);
+            color: white;
+        }
+        
+        .btn-explore {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        .btn-rest {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-shop {
+            background: linear-gradient(145deg, #1abc9c, #16a085);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .log-area {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #ffd700;
+            padding-left: 10px;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .damage {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .heal {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .gold {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .levelup {
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .inventory-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #2d2d44, #1f1f33);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .item-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .item {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #444;
+        }
+        
+        .close-btn {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #e74c3c;
+        }
+        
+        .game-over {
+            text-align: center;
+            font-size: 2em;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background: #ffd700;
+            color: #000;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .isekai-flavor {
+            color: #dda0dd;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">🕌 PETUALANGAN SANTRI UQI MASUK ISEKAI ⚔️</h1>
+        <p class="subtitle">Dari Pesantren ke Dunia Fantasi</p>
+        
+        <div class="stats-panel">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Level</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Gold</div>
+                    <div class="stat-value gold" id="gold">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Attack</div>
+                    <div class="stat-value" id="attack">10</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Defense</div>
+                    <div class="stat-value" id="defense">5</div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 10px;">
+                <div class="hp-bar">
+                    <div class="hp-fill" id="hpBar" style="width: 100%"></div>
+                    <div class="bar-text" id="hpText">100/100 HP</div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 10px;">
+                <div class="mp-bar">
+                    <div class="mp-fill" id="mpBar" style="width: 100%"></div>
+                    <div class="bar-text" id="mpText">50/50 MP</div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="xp-bar">
+                    <div class="xp-fill" id="xpBar" style="width: 0%"></div>
+                    <div class="bar-text" id="xpText">0/100 XP</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-area" id="mainArea">
+            <div class="scene-title" id="sceneTitle">Gerbang Isekai</div>
+            <div class="scene-description" id="sceneDesc">
+                Kamu adalah <strong>Santri Uqi</strong>, sedang menghafal kitab di malam hari ketika tiba-tiba 
+                cahaya terang menyilaukan dari halaman buku! Sebuah portal misterius muncul dan menyeretmu 
+                ke <span class="isekai-flavor">dunia fantasi yang penuh monster dan sihir</span>. 
+                Di sini, ilmu agamamu berubah menjadi kekuatan magis. Seorang pedagang menyerahkanmu 
+                tongkat sihir dan pedang pusaka untuk bertahan hidup.
+            </div>
+            <div class="enemy-sprite" id="enemySprite">🌀</div>
+            
+            <div class="action-buttons" id="actionButtons">
+                <button class="btn btn-explore" onclick="game.explore()">🌲 Jelajah Hutan Ajaib</button>
+                <button class="btn btn-rest" onclick="game.rest()">🏕️ Istirahat di Kemah</button>
+                <button class="btn btn-shop" onclick="game.openShop()">🏪 Toko Pedagang Isekai</button>
+                <button class="btn btn-magic" onclick="game.showInventory()" style="background: #555;">🎒 Inventori</button>
+            </div>
+        </div>
+        
+        <div class="log-area" id="logArea">
+            <div class="log-entry">Selamat datang di Dunia Isekai, Santri Uqi! Semoga ilmumu bermanfaat di sini...</div>
+        </div>
+    </div>
+    
+    <div class="inventory-modal" id="inventoryModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="game.closeInventory()">&times;</span>
+            <h2 style="color: #ffd700; margin-bottom: 20px;">🎒 Inventori Santri Uqi</h2>
+            <div id="inventoryContent">
+                <p style="color: #888; text-align: center;">Inventori kosong...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class RPGGame {
+            constructor() {
+                this.player = {
+                    level: 1,
+                    hp: 100,
+                    maxHp: 100,
+                    mp: 50,
+                    maxMp: 50,
+                    xp: 0,
+                    maxXp: 100,
+                    attack: 10,
+                    defense: 5,
+                    gold: 0,
+                    inventory: [
+                        {name: "Ramuan HP Kecil", type: "heal", value: 30, count: 3, icon: "🧪"},
+                        {name: "Ramuan MP Kecil", type: "mana", value: 20, count: 2, icon: "💧"}
+                    ]
+                };
+                this.currentEnemy = null;
+                this.inBattle = false;
+                this.updateUI();
+            }
+            
+            log(message, type = '') {
+                const logArea = document.getElementById('logArea');
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerHTML = message;
+                if (type) entry.classList.add(type);
+                logArea.insertBefore(entry, logArea.firstChild);
+            }
+            
+            updateUI() {
+                document.getElementById('level').textContent = this.player.level;
+                document.getElementById('gold').textContent = this.player.gold;
+                document.getElementById('attack').textContent = this.player.attack;
+                document.getElementById('defense').textContent = this.player.defense;
+                
+                const hpPercent = (this.player.hp / this.player.maxHp) * 100;
+                document.getElementById('hpBar').style.width = hpPercent + '%';
+                document.getElementById('hpText').textContent = `${this.player.hp}/${this.player.maxHp} HP`;
+                
+                const mpPercent = (this.player.mp / this.player.maxMp) * 100;
+                document.getElementById('mpBar').style.width = mpPercent + '%';
+                document.getElementById('mpText').textContent = `${this.player.mp}/${this.player.maxMp} MP`;
+                
+                const xpPercent = (this.player.xp / this.player.maxXp) * 100;
+                document.getElementById('xpBar').style.width = xpPercent + '%';
+                document.getElementById('xpText').textContent = `${this.player.xp}/${this.player.maxXp} XP`;
+            }
+            
+            explore() {
+                if (this.inBattle) return;
+                
+                const encounters = [
+                    {name: "Serigala Hutan Ajaib", hp: 30, attack: 8, xp: 25, gold: 15, sprite: "🐺"},
+                    {name: "Gobli Penjegal", hp: 40, attack: 10, xp: 35, gold: 25, sprite: "👺"},
+                    {name: "Naga Kecil Isekai", hp: 60, attack: 15, xp: 60, gold: 50, sprite: "🐉"},
+                    {name: "Orc Pemarah", hp: 50, attack: 12, xp: 45, gold: 30, sprite: "👹"},
+                    {name: "Slime Berlumut", hp: 25, attack: 6, xp: 15, gold: 10, sprite: "🟢"},
+                    {name: "Golem Batu Kuno", hp: 80, attack: 8, xp: 55, gold: 40, sprite: "🗿"}
+                ];
+                
+                const encounter = encounters[Math.floor(Math.random() * encounters.length)];
+                this.startBattle(encounter);
+            }
+            
+            startBattle(enemy) {
+                this.inBattle = true;
+                this.currentEnemy = {...enemy, maxHp: enemy.hp};
+                
+                document.getElementById('sceneTitle').textContent = `Pertarungan Isekai! ${enemy.name}`;
+                document.getElementById('sceneDesc').innerHTML = `
+                    Kamu bertemu dengan <strong>${enemy.name}</strong> di hutan ajaib!<br>
+                    HP Musuh: <span style="color: #e74c3c">${enemy.hp}/${enemy.maxHp}</span> | 
+                    Attack: <span style="color: #e74c3c">${enemy.attack}</span>
+                `;
+                document.getElementById('enemySprite').textContent = enemy.sprite;
+                
+                document.getElementById('actionButtons').innerHTML = `
+                    <button class="btn btn-attack" onclick="game.attack()">⚔️ Serang</button>
+                    <button class="btn btn-magic" onclick="game.magic()" ${this.player.mp < 10 ? 'disabled' : ''}>✨ Sihir (10 MP)</button>
+                    <button class="btn btn-heal" onclick="game.useHeal()">🧪 Ramuan</button>
+                    <button class="btn btn-explore" onclick="game.flee()">🏃 Kabur</button>
+                `;
+                
+                this.log(`⚔️ Pertarungan dimulai melawan ${enemy.name}!`);
+            }
+            
+            attack() {
+                if (!this.inBattle) return;
+                
+                const damage = Math.floor(this.player.attack * (0.8 + Math.random() * 0.4));
+                this.currentEnemy.hp -= damage;
+                this.log(`Kamu menyerang ${this.currentEnemy.name} dan memberikan <span class="damage">${damage} damage</span>!`);
+                
+                if (this.currentEnemy.hp <= 0) {
+                    this.winBattle();
+                } else {
+                    this.enemyTurn();
+                }
+                this.updateUI();
+                this.updateBattleUI();
+            }
+            
+            magic() {
+                if (!this.inBattle || this.player.mp < 10) return;
+                
+                this.player.mp -= 10;
+                const damage = Math.floor(this.player.attack * 1.5 * (0.9 + Math.random() * 0.2));
+                this.currentEnemy.hp -= damage;
+                this.log(`✨ Kamu menggunakan ilmu sihir isekai dan memberikan <span class="damage">${damage} damage</span>!`);
+                
+                if (this.currentEnemy.hp <= 0) {
+                    this.winBattle();
+                } else {
+                    this.enemyTurn();
+                }
+                this.updateUI();
+                this.updateBattleUI();
+            }
+            
+            useHeal() {
+                const healItem = this.player.inventory.find(i => i.type === 'heal' && i.count > 0);
+                if (healItem) {
+                    healItem.count--;
+                    this.player.hp = Math.min(this.player.maxHp, this.player.hp + healItem.value);
+                    this.log(`🧪 Kamu menggunakan ${healItem.name} dan memulihkan <span class="heal">${healItem.value} HP</span>!`);
+                    this.enemyTurn();
+                    this.updateUI();
+                } else {
+                    this.log("❌ Tidak ada ramuan penyembuh!");
+                }
+            }
+            
+            flee() {
+                if (Math.random() > 0.5) {
+                    this.log("🏃 Kamu berhasil kabur dengan mantra lari!");
+                    this.endBattle();
+                } else {
+                    this.log("❌ Gagal kabur! Musuh terlalu cepat!");
+                    this.enemyTurn();
+                }
+            }
+            
+            enemyTurn() {
+                setTimeout(() => {
+                    const damage = Math.max(1, Math.floor(this.currentEnemy.attack * (0.8 + Math.random() * 0.4) - this.player.defense * 0.3));
+                    this.player.hp -= damage;
+                    this.log(`${this.currentEnemy.name} menyerang dan memberikan <span class="damage">${damage} damage</span>!`);
+                    
+                    if (this.player.hp <= 0) {
+                        this.gameOver();
+                    } else {
+                        this.updateUI();
+                        this.updateBattleUI();
+                    }
+                }, 500);
+            }
+            
+            updateBattleUI() {
+                document.getElementById('sceneDesc').innerHTML = `
+                    Kamu bertemu dengan <strong>${this.currentEnemy.name}</strong>!<br>
+                    HP Musuh: <span style="color: #e74c3c">${Math.max(0, this.currentEnemy.hp)}/${this.currentEnemy.maxHp}</span> | 
+                    Attack: <span style="color: #e74c3c">${this.currentEnemy.attack}</span>
+                `;
+            }
+            
+            winBattle() {
+                const xpGain = this.currentEnemy.xp;
+                const goldGain = this.currentEnemy.gold;
+                
+                this.player.xp += xpGain;
+                this.player.gold += goldGain;
+                
+                this.log(`🎉 Kamu mengalahkan ${this.currentEnemy.name}!`);
+                this.log(`⭐ Dapat <span class="gold">${xpGain} XP</span> dan <span class="gold">${goldGain} Gold</span>!`);
+                
+                // Cek drop item
+                if (Math.random() < 0.3) {
+                    const drops = [
+                        {name: "Ramuan HP Kecil", type: "heal", value: 30, icon: "🧪"},
+                        {name: "Pedang Baja Isekai", type: "weapon", value: 5, icon: "⚔️"},
+                        {name: "Jubah Penjelajah", type: "armor", value: 3, icon: "🛡️"}
+                    ];
+                    const drop = drops[Math.floor(Math.random() * drops.length)];
+                    
+                    const existing = this.player.inventory.find(i => i.name === drop.name);
+                    if (existing) {
+                        existing.count = (existing.count || 1) + 1;
+                    } else {
+                        this.player.inventory.push({...drop, count: 1});
+                    }
+                    this.log(`📦 Mendapat ${drop.icon} ${drop.name}!`);
+                }
+                
+                if (this.player.xp >= this.player.maxXp) {
+                    this.levelUp();
+                }
+                
+                setTimeout(() => this.endBattle(), 1500);
+            }
+            
+            levelUp() {
+                this.player.level++;
+                this.player.xp -= this.player.maxXp;
+                this.player.maxXp = Math.floor(this.player.maxXp * 1.2);
+                this.player.maxHp += 20;
+                this.player.hp = this.player.maxHp;
+                this.player.maxMp += 10;
+                this.player.mp = this.player.maxMp;
+                this.player.attack += 3;
+                this.player.defense += 2;
+                
+                this.log(`<div class="levelup">🆙 LEVEL UP! Kamu sekarang Level ${this.player.level}! Kekuatan santri makin kuat!</div>`);
+            }
+            
+            endBattle() {
+                this.inBattle = false;
+                this.currentEnemy = null;
+                
+                document.getElementById('sceneTitle').textContent = "Pos Istirahat di Isekai";
+                document.getElementById('sceneDesc').textContent = "Kamu kembali ke kemah dengan selamat. Sejumlah petualang isekai lain melihatmu dengan kagum.";
+                document.getElementById('enemySprite').textContent = "🏕️";
+                
+                document.getElementById('actionButtons').innerHTML = `
+                    <button class="btn btn-explore" onclick="game.explore()">🌲 Jelajah Hutan Ajaib</button>
+                    <button class="btn btn-rest" onclick="game.rest()">🏕️ Istirahat di Kemah</button>
+                    <button class="btn btn-shop" onclick="game.openShop()">🏪 Toko Pedagang Isekai</button>
+                    <button class="btn btn-magic" onclick="game.showInventory()" style="background: #555;">🎒 Inventori</button>
+                `;
+                
+                this.updateUI();
+            }
+            
+            rest() {
+                if (this.inBattle) return;
+                
+                if (this.player.gold >= 10) {
+                    this.player.gold -= 10;
+                    this.player.hp = this.player.maxHp;
+                    this.player.mp = this.player.maxMp;
+                    this.log("🏕️ Kamu beristirahat di kemah penyewa. HP & MP pulih total! (-10 Gold)");
+                    this.updateUI();
+                } else {
+                    this.log("❌ Gold tidak cukup untuk sewa kemah! (Butuh 10 Gold)");
+                }
+            }
+            
+            openShop() {
+                document.getElementById('sceneTitle').textContent = "Toko Pedagang Isekai";
+                document.getElementById('sceneDesc').innerHTML = `
+                    "Selamat datang, Santri dari dunia lain!" kata si pedagang aneh.<br>
+                    Gold kamu: <span class="gold">${this.player.gold}</span>
+                `;
+                document.getElementById('enemySprite').textContent = "🏪";
+                
+                document.getElementById('actionButtons').innerHTML = `
+                    <button class="btn btn-heal" onclick="game.buyItem('hp')">🧪 Ramuan HP (15 Gold)</button>
+                    <button class="btn btn-magic" onclick="game.buyItem('mp')">💧 Ramuan MP (10 Gold)</button>
+                    <button class="btn btn-attack" onclick="game.buyItem('sword')">⚔️ Pedang Elf (50 Gold)</button>
+                    <button class="btn btn-explore" onclick="game.endBattle()">⬅️ Kembali ke Kemah</button>
+                `;
+            }
+            
+            buyItem(type) {
+                const items = {
+                    hp: {name: "Ramuan HP Kecil", price: 15, icon: "🧪", heal: 30},
+                    mp: {name: "Ramuan MP Kecil", price: 10, icon: "💧", mana: 20},
+                    sword: {name: "Pedang Elf", price: 50, icon: "⚔️", atk: 5}
+                };
+                
+                const item = items[type];
+                
+                if (this.player.gold >= item.price) {
+                    this.player.gold -= item.price;
+                    
+                    if (type === 'sword') {
+                        this.player.attack += item.atk;
+                        this.log(`⚔️ Kamu membeli ${item.name}! Attack +${item.atk}!`);
+                    } else {
+                        const existing = this.player.inventory.find(i => i.name === item.name);
+                        if (existing) {
+                            existing.count++;
+                        } else {
+                            this.player.inventory.push({
+                                name: item.name, 
+                                type: type === 'hp' ? 'heal' : 'mana', 
+                                value: type === 'hp' ? 30 : 20, 
+                                count: 1, 
+                                icon: item.icon
+                            });
+                        }
+                        this.log(`🛒 Membeli ${item.icon} ${item.name}!`);
+                    }
+                    this.openShop();
+                } else {
+                    this.log("❌ Gold tidak cukup!");
+                }
+                this.updateUI();
+            }
+            
+            showInventory() {
+                const modal = document.getElementById('inventoryModal');
+                const content = document.getElementById('inventoryContent');
+                
+                if (this.player.inventory.length === 0) {
+                    content.innerHTML = '<p style="color: #888; text-align: center;">Tas kosong...</p>';
+                } else {
+                    content.innerHTML = '<div class="item-list">' + 
+                        this.player.inventory.map(item => `
+                            <div class="item">
+                                <span>${item.icon} ${item.name} ${item.count > 1 ? '(x' + item.count + ')' : ''}</span>
+                                ${item.type === 'heal' ? `<button onclick="game.useItem('${item.name}')" style="padding: 5px 10px; cursor: pointer;">Gunakan</button>` : ''}
+                            </div>
+                        `).join('') + 
+                    '</div>';
+                }
+                
+                modal.style.display = 'flex';
+            }
+            
+            useItem(itemName) {
+                const item = this.player.inventory.find(i => i.name === itemName);
+                if (item && item.count > 0 && item.type === 'heal') {
+                    if (this.player.hp >= this.player.maxHp) {
+                        this.log("❌ HP sudah penuh!");
+                        return;
+                    }
+                    item.count--;
+                    this.player.hp = Math.min(this.player.maxHp, this.player.hp + item.value);
+                    this.log(`🧪 Menggunakan ${item.name}, HP +${item.value}!`);
+                    this.updateUI();
+                    this.showInventory();
+                }
+            }
+            
+            closeInventory() {
+                document.getElementById('inventoryModal').style.display = 'none';
+            }
+            
+            gameOver() {
+                document.getElementById('mainArea').innerHTML = `
+                    <div class="game-over">💀 GAME OVER 💀</div>
+                    <p style="text-align: center; color: #888;">
+                        Uqi gagal kembali ke pesantren...<br>
+                        Level tercapai: ${this.player.level}<br>
+                        Total Gold: ${this.player.gold}
+                    </p>
+                    <div style="text-align: center;">
+                        <button class="restart-btn" onclick="location.reload()">🔄 Coba Lagi (Reinkarnasi)</button>
+                    </div>
+                `;
+            }
+        }
+        
+        const game = new RPGGame();
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('inventoryModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
